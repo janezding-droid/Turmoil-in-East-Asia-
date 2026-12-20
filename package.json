@@ -1,0 +1,19 @@
+{
+  "name": "east-asia-v2",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run --globals --maxWorkers=1 --minWorkers=1 && node scripts/verify.cjs",
+    "sim": "node scripts/sim.cjs"
+  },
+  "dependencies": {
+    "three": "0.184.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.184.1",
+    "vite": "7.3.8",
+    "typescript": "5.9.3",
+    "vitest": "2.1.9"
+  }
+}

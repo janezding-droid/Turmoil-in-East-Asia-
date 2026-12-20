@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>東亞風雲</title>
+<meta name="apple-mobile-web-app-title" content="東亞風雲">
+<link rel="apple-touch-icon" sizes="180x180" href="public/assets/76fdf3d701ba3d.jpeg">
+<link rel="icon" type="image/jpeg" href="public/assets/76fdf3d701ba3d.jpeg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#131915">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="v2.css"></head>
+<body>
+<div id="app">
+  <canvas id="terrain" hidden></canvas><svg id="map-svg"></svg>
+
+  <header id="hud-top">
+    <div class="top-row-1">
+      <div class="hud-l">
+        <div class="flag-chip">
+          <div id="top-flag" class="flag-box"></div>
+          <span id="top-fname" style="font-size:11px;font-weight:800;color:var(--gold-bright);white-space:nowrap;">中華民國</span>
+        </div>
+        <span class="turn-pill" id="turn-display">第 1 回合</span>
+      </div>
+      <div class="date-center">
+        <div id="date-display">1941/12/01</div>
+        <div id="era-display">回合制・25天/回合・禁核彈</div>
+      </div>
+      <div class="hud-r">
+        <button id="btn-save" class="btn" style="padding:4px 6px;" title="存檔">💾</button>
+        <button id="btn-guide" class="btn" style="padding:4px 6px;" title="說明">❓</button>
+        <button id="btn-mute" class="btn" style="padding:4px 6px;" title="音效">🔊</button>
+        <button id="btn-menu" class="btn" style="padding:4px 7px;">選單</button>
+      </div>
+    </div>
+    <div class="top-row-2">
+      <div class="res-bar" title="物資儲存量與每回合產量">
+        <span class="res-chip">🏭<strong id="r-ic">0</strong><span class="inc" id="i-ic">+0</span></span>
+        <span class="res-chip">⛽<strong id="r-sup">0</strong><span class="inc" id="i-sup">+0</span></span>
+        <span class="res-chip">👥<strong id="r-mp">0</strong><span class="inc" id="i-mp">+0</span></span>
+        <span class="res-chip">⚖️<strong id="r-pp">0</strong><span class="inc" id="i-pp">+0</span></span>
+      </div>
+      <div id="mini-log" style="font-size:10px;color:#dfd7c0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34vw;cursor:pointer;"></div>
+    </div>
+  </header>
+
+  <aside id="flight" hidden><span id="flightText"></span> <button class="btn" id="cancelFlight">取消任務</button></aside><aside hidden id="coach"><span id="coachText"></span><button id="coachNext">略過</button><button id="coachClose">×</button></aside>
+<button id="recap" hidden><b>戰區快報</b>　<span id="recapText"></span></button>
+<div id="supplyKey" hidden>綠 充足　黃 缺補　紅 斷補　◎ 樞紐　┄ 鐵路</div>
+<div id="hud-legend">
+    <div class="leg-row"><span class="leg-sq" style="background:#2b79d4"></span>中華民國</div>
+    <div class="leg-row"><span class="leg-sq" style="background:#cc3e37"></span>中共／PRC</div>
+    <div class="leg-row"><span class="leg-sq" style="background:#d9a12b"></span>日本</div>
+    <div class="leg-row"><span class="leg-sq" style="background:#38a172"></span>美國</div>
+    <div class="leg-row"><span class="leg-sq" style="background:#8a3a7a"></span>蘇聯遠東軍</div>
+    <div class="leg-row"><span class="leg-sq" style="background:#2d9e9b"></span>英聯邦</div>
+  </div>
+
+  <div id="hud-zoom">
+    <button id="btn-zin" class="btn" style="padding:5px 8px;">＋</button>
+    <div id="zoom-label">1.0x</div>
+    <button id="btn-zout" class="btn" style="padding:5px 8px;">－</button>
+    <button id="btn-zrst" class="btn" style="padding:4px 6px;font-size:9px;">復位</button>
+    <button id="btn-next-unit" class="btn gold" style="padding:4px 5px;font-size:9px;" title="跳至下一支未行動部隊">⏭未動</button>
+<button class="btn" id="dim">3D</button><button class="btn" id="speed">演出 1×</button><button class="btn" id="mode">政區</button>
+  </div>
+
+  <div id="action-bar">
+    <div class="ab-pic" id="ab-pic" style="display:none;"></div>
+    <div class="ab-head">
+      <div class="ab-title" id="ab-title">部隊</div>
+      <div class="ab-sub" id="ab-sub">-</div>
+    </div>
+    <div class="ab-btns" id="ab-btns"></div>
+  </div>
+
+  <div id="hud-dock">
+    <button id="open-recruit" class="btn">🏭 招募</button>
+    <button id="open-pool" class="btn">🎖️ 將領庫</button>
+    <button id="open-airsea" class="btn">✈️ 海空</button>
+    <button id="open-research" class="btn">🔬 研發</button>
+    <button id="open-log" class="btn">📋 戰報</button>
+    <button id="open-diplo" class="btn">📜 外交</button>
+<button class="btn" id="industry">軍需</button><button class="btn" id="theater">戰區</button>
+    <button id="btn-nextturn" class="btn gold" title="結束本回合、敵軍行動並推進 25 天">⏭ 下一回合</button>
+  </div>
+</div>
+
+<div id="atk-preview">
+  <div class="ap-row">
+    <strong id="ap-target" style="color:var(--gold-bright);">目標</strong>
+    <span id="ap-kill" style="font-size:10.5px;font-weight:800;color:#ff8a80;display:none;">💥 可直接擊殺</span>
+  </div>
+  <div class="ap-row" style="font-size:11px;color:#e6e0cd;">
+    <span id="ap-dmg">造成傷害：-</span>
+    <span id="ap-cnt">承受反擊：-</span>
+  </div>
+  <div class="ap-btns">
+    <button id="ap-cancel" class="btn">取消</button>
+    <button id="ap-confirm" class="btn red">⚔ 確認攻擊</button>
+  </div>
+</div>
+<div id="map-err-overlay">
+  <div style="font-size:20px;font-weight:900;color:var(--gold-bright);">⚠️ 地圖圖資載入失敗</div>
+  <div id="map-err-msg" style="font-size:13px;color:var(--muted);max-width:340px;line-height:1.5;">連線至世界地圖資料庫逾時或失敗，請確認網路連線後重試。</div>
+  <button id="btn-map-retry" class="btn gold" style="padding:10px 22px;font-size:14px;">🔄 重新載入地圖</button>
+</div>
+<!-- START MODAL -->
+<div id="title-screen">
+  <div class="ts-logo">
+    <div class="ts-title">東亞風雲</div>
+    <div class="ts-sub">1941 — 2026　／　戰略沙盤　V2.0</div>
+  </div>
+  <div class="ts-actions">
+    <button id="ts-btn-play" class="ts-play-btn">⚔ 開始遊戲</button>
+    <div class="ts-sub-btns">
+      <button id="ts-btn-continue" class="btn gold" style="display:none;">▶ 繼續存檔</button>
+      <button id="ts-btn-new" class="btn">＋ 開啟新進度</button>
+    </div>
+    <div class="ts-meta" id="ts-save-info">六大陣營・96 位寫實名將・補給包圍・季節戰法</div>
+  </div>
+</div>
+
+<div id="start-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h2 style="font-size:19px;">東亞風雲 1941–2026（太平洋前夕・六陣營版）</h2>
+        <div style="font-size:10.5px;color:var(--muted);">極速增量渲染・🔬軍武研發與東風飛彈・📋完整戰報・開局海戰・寫實名將頭像</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button id="st-tab-play" class="btn active">選擇陣營</button>
+        <button id="st-tab-guide" class="btn">遊戲說明</button>
+      </div>
+    </div>
+    <div class="modal-body" id="st-body-play">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:12px;">開局：<strong style="color:var(--gold-bright);">1941/12/01 太平洋前夕</strong>｜每回合 <strong style="color:var(--gold-bright);">25 天</strong>｜含 <strong>蘇聯遠東軍</strong>與<strong>英聯邦</strong>參戰</span>
+        <span id="save-status" style="font-size:11px;color:#8ee08e;"></span>
+      </div>
+      <div class="f-grid" id="faction-grid"></div>
+      <div style="margin-top:9px;font-size:11px;color:var(--muted);padding:7px 9px;background:#161c17;border:1px solid #4c4835;border-radius:4px;">
+        一格一支部隊、港口才能造船、空軍駐機場不佔地格。已移除「日本投降」強制結束事件，改為<strong>史實事件增援實戰決勝負</strong>（<strong>禁用核彈</strong>）。
+      </div>
+    </div>
+    <div class="modal-body" id="st-body-guide" style="display:none;">
+<div class="hq">
+<section><strong>01　從一支部隊開始</strong><p>拖曳平移，滾輪或雙指縮放。點選我軍後，藍點可移動、船錨可登陸或渡海、綠色十字可治療。點紅色虛線格查看傷害與反擊，確認後才交戰。未動會依序帶你前往尚能行動的部隊。</p></section>
+<section><strong>02　三種地圖</strong><p>按政區切換地形與補給。黃圈為補給樞紐、藍圈為港口，白虛線代表暢通鐵路，紅虛線表示路徑中斷。綠格補給充足、黃格缺補、紅格斷補。距離樞紐越遠或離開友港越久，部隊越容易失去補給。斷補會削弱攻防與機動，每 25 天損失約 4.5% 最大生命。</p><p>按 3D 或 2D 切換視角。演出可切換一般、加速、關閉。聲音由頂欄喇叭控制。</p></section>
+<section><strong>03　軍需與招募</strong><p>用工業生產步兵裝備、重型裝備、艦艇零件和航空器材。預設自動補庫，也能指定產線。招募可選友城，艦艇須有港口，飛機須有機場。整補需消耗對應裝備、補給與人力。</p></section>
+<section><strong>04　建立戰區</strong><p>選取部隊，按戰區將所選部隊或周圍四格編入一組，也能自動分區。每回合結束時，駐守部隊就地接敵，自動整補組撤往友城，推進組向敵城及前線靠近。自動分區會保留有將領的部隊供你親自指揮。</p></section>
+<section><strong>05　將領與海空</strong><p>派將優先顯示兵種專精。長按技能可查看說明，進攻技能點紫色星號選目標。部隊覆滅後將領通常療養四回合，陷入包圍的非領袖將領有機會陣亡。用海空面板選取艦隊、轉場到友軍機場、空襲或空降。取消任務不扣資源。</p></section>
+<section><strong>06　回合與戰局</strong><p>一回合通常為 25 天，遇史實事件會提早結算並按天數調整收入。宣戰需 25 PP，停戰需 35 PP，遭拒退還 20 PP。研發與國家精神可在研發面板查閱。戰報可回顧時間軸、戰功及重新啟動教學。1945 年按城市數給予戰局評級，可繼續推演。</p><p>存檔選單提供三個手動欄位和 JSON 備份。更換網址、裝置或瀏覽器前請先匯出。</p></section>
+</div></div>
+    <div class="modal-foot">
+      <button id="btn-back-title" class="btn">🏠 主畫面</button>
+      <button id="btn-prev-win" class="btn" style="font-size:11px;">🏆 預覽勝利</button>
+      <button id="btn-prev-lose" class="btn" style="font-size:11px;">🕯 預覽戰敗</button>
+      <button id="btn-open-slots" class="btn">💾 存檔欄位</button>
+      <button id="btn-clear-save" class="btn red" style="display:none;">清除存檔</button>
+      <button id="btn-continue" class="btn" style="display:none;">繼續上次存檔</button>
+      <button id="btn-start" class="btn gold" style="padding:7px 18px;font-size:13px;">開啟新進度</button>
+    </div>
+  </div>
+</div>
+
+<div id="popup-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-head"><h2 id="popup-title">視窗</h2><button id="popup-close" class="btn">關閉 ✕</button></div>
+    <div class="modal-body" id="popup-body"></div>
+  </div>
+</div>
+
+<div id="event-modal" class="modal-bg">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-head"><div><div id="ev-date" style="font-size:11px;color:var(--gold);"></div><h2 id="ev-title"></h2></div></div>
+    <div class="modal-body" style="font-size:13px;line-height:1.6;"><p id="ev-desc"></p><div id="ev-eff" style="margin-top:9px;padding:7px 9px;background:#161b17;border-left:3px solid var(--gold);color:#f0dca0;font-size:12px;"></div></div>
+    <div class="modal-foot"><button id="ev-ok" class="btn gold">了解並繼續</button></div>
+  </div>
+</div>
+
+<div id="end-modal" class="modal-bg">
+  <div class="modal-box" style="max-width:490px;text-align:center;">
+    <div class="modal-head" style="justify-content:center;"><h2 id="end-title" style="font-size:21px;letter-spacing:0.12em;">戰役結束</h2></div>
+    <div class="modal-body" style="font-size:13px;line-height:1.65;text-align:left;">
+      <div id="end-emblem" class="end-emblem win">🏆</div>
+      <div style="text-align:center;margin-bottom:8px;"><span id="end-rank" class="end-rank" style="background:#5c4514;color:#ffe58f;border:1px solid #f2c94c;">戰績評等：S</span></div>
+      <p id="end-desc" style="text-align:center;font-weight:700;"></p>
+      <div id="end-stats" style="margin-top:10px;padding:10px;background:#161b17;border:1px solid #4c4835;border-radius:6px;font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+      <div id="end-comment" class="end-comment"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:center;">
+      <button id="end-continue" class="btn">👁 返回地圖</button>
+      <button id="end-restart" class="btn gold">🔄 再開一局</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="src/logistics.js"></script>
+<script src="public/assets/map/atlasData.js"></script>
+<script src="src/orders.js"></script>
+<script src="src/map.js"></script>
+<script src="src/support.js"></script>
+<script src="src/rules.js"></script>
+<script src="src/factions.js"></script>
+<script src="src/generals.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/campaign.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/world.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/strategy.js"></script>
+<script src="src/board.js"></script>
+<script src="src/commands.js"></script>
+<script src="src/operations.js"></script>
+<script src="runtime/worker.js"></script><script src="runtime/offline.js"></script>
+<script src="runtime/sandbox.js"></script>
+<script src="src/render/bridge.js"></script>
+<script src="src/headquarters.js"></script>
+<script src="src/story.js"></script>
+<script src="src/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"target":"ES2022","module":"none","outFile":"src/logistics.js","skipLibCheck":true,"types":[]},"include":["src/core/*.ts"]}
