@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#131915">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="v2.css"></head>
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="grand.css"></head>
 <body>
 <div id="app">
   <canvas id="terrain" hidden></canvas><svg id="map-svg"></svg>
@@ -32,7 +33,7 @@
       </div>
       <div class="hud-r">
         <button id="btn-save" class="btn" style="padding:4px 6px;" title="存檔">💾</button>
-        <button id="btn-guide" class="btn" style="padding:4px 6px;" title="說明">❓</button>
+        <button id="btn-guide" class="btn" style="padding:4px 6px;" title="作戰手冊（H）">❓</button>
         <button id="btn-mute" class="btn" style="padding:4px 6px;" title="音效">🔊</button>
         <button id="btn-menu" class="btn" style="padding:4px 7px;">選單</button>
       </div>
@@ -113,13 +114,15 @@
 <div id="title-screen">
   <div class="ts-logo">
     <div class="ts-title">東亞風雲</div>
-    <div class="ts-sub">1941 — 2026　／　戰略沙盤　V2.0</div>
+    <div class="ts-sub">一九四一　·　太平洋前夕　·　戰略沙盤 V2.2</div>
+    <div class="ts-orn">◆</div>
+    <div class="ts-tag">烽火連天，山河待定——誰將主宰東亞？</div>
   </div>
   <div class="ts-actions">
-    <button id="ts-btn-play" class="ts-play-btn">⚔ 開始遊戲</button>
+    <button id="ts-btn-play" class="ts-play-btn">⚔ 揮師出征</button>
     <div class="ts-sub-btns">
-      <button id="ts-btn-continue" class="btn gold" style="display:none;">▶ 繼續存檔</button>
-      <button id="ts-btn-new" class="btn">＋ 開啟新進度</button>
+      <button id="ts-btn-continue" class="btn gold" style="display:none;">▶ 重返戰場</button>
+      <button id="ts-btn-new" class="btn">＋ 另起新局</button>
     </div>
     <div class="ts-meta" id="ts-save-info">六大陣營・96 位寫實名將・補給包圍・季節戰法</div>
   </div>
@@ -129,12 +132,12 @@
   <div class="modal-box">
     <div class="modal-head">
       <div>
-        <h2 style="font-size:19px;">東亞風雲 1941–2026（太平洋前夕・六陣營版）</h2>
-        <div style="font-size:10.5px;color:var(--muted);">極速增量渲染・🔬軍武研發與東風飛彈・📋完整戰報・開局海戰・寫實名將頭像</div>
+        <h2 style="font-size:21px;">東亞風雲　·　擇定陣營</h2>
+        <div style="font-size:11px;color:#cdb98a;letter-spacing:.08em;">一九四一年十二月，太平洋戰雲密布。六方勢力，逐鹿東亞。</div>
       </div>
       <div style="display:flex;gap:5px;">
-        <button id="st-tab-play" class="btn active">選擇陣營</button>
-        <button id="st-tab-guide" class="btn">遊戲說明</button>
+        <button id="st-tab-play" class="btn active">擇定陣營</button>
+        <button id="st-tab-guide" class="btn">作戰手冊</button>
       </div>
     </div>
     <div class="modal-body" id="st-body-play">
@@ -155,6 +158,7 @@
 <section><strong>04　建立戰區</strong><p>選取部隊，按戰區將所選部隊或周圍四格編入一組，也能自動分區。每回合結束時，駐守部隊就地接敵，自動整補組撤往友城，推進組向敵城及前線靠近。自動分區會保留有將領的部隊供你親自指揮。</p></section>
 <section><strong>05　將領與海空</strong><p>派將優先顯示兵種專精。長按技能可查看說明，進攻技能點紫色星號選目標。部隊覆滅後將領通常療養四回合，陷入包圍的非領袖將領有機會陣亡。用海空面板選取艦隊、轉場到友軍機場、空襲或空降。取消任務不扣資源。</p></section>
 <section><strong>06　回合與戰局</strong><p>一回合通常為 25 天，遇史實事件會提早結算並按天數調整收入。宣戰需 25 PP，停戰需 35 PP，遭拒退還 20 PP。研發與國家精神可在研發面板查閱。戰報可回顧時間軸、戰功及重新啟動教學。1945 年按城市數給予戰局評級，可繼續推演。</p><p>存檔選單提供三個手動欄位和 JSON 備份。更換網址、裝置或瀏覽器前請先匯出。</p></section>
+<section><strong>07　鍵盤快捷鍵</strong><p><b>空白鍵／Tab</b> 下一支未動部隊　<b>Enter</b> 下一回合（尚有部隊未動時需按兩次）　<b>Esc</b> 關閉視窗、取消選取</p><p><b>1</b> 招募　<b>2</b> 將領庫　<b>3</b> 海空　<b>4</b> 研發　<b>5</b> 戰報　<b>6</b> 外交　<b>7</b> 軍需　<b>8</b> 戰區</p><p><b>W A S D／方向鍵</b> 平移地圖　<b>+ −</b> 縮放　<b>0</b> 復位　<b>M</b> 地圖模式　<b>V</b> 2D／3D　<b>B</b> 背景音樂　<b>H</b> 作戰手冊　<b>Ctrl+S</b> 存檔</p><p>攻擊預覽出現時，<b>Enter</b> 確認攻擊、<b>Esc</b> 取消；史實事件視窗按 <b>Enter</b> 繼續。</p></section>
 </div></div>
     <div class="modal-foot">
       <button id="btn-back-title" class="btn">🏠 主畫面</button>
@@ -162,8 +166,8 @@
       <button id="btn-prev-lose" class="btn" style="font-size:11px;">🕯 預覽戰敗</button>
       <button id="btn-open-slots" class="btn">💾 存檔欄位</button>
       <button id="btn-clear-save" class="btn red" style="display:none;">清除存檔</button>
-      <button id="btn-continue" class="btn" style="display:none;">繼續上次存檔</button>
-      <button id="btn-start" class="btn gold" style="padding:7px 18px;font-size:13px;">開啟新進度</button>
+      <button id="btn-continue" class="btn" style="display:none;">▶ 重返戰場</button>
+      <button id="btn-start" class="btn gold" style="padding:7px 18px;font-size:14px;">⚔ 揮師出征</button>
     </div>
   </div>
 </div>
@@ -179,7 +183,7 @@
   <div class="modal-box" style="max-width:520px;">
     <div class="modal-head"><div><div id="ev-date" style="font-size:11px;color:var(--gold);"></div><h2 id="ev-title"></h2></div></div>
     <div class="modal-body" style="font-size:13px;line-height:1.6;"><p id="ev-desc"></p><div id="ev-eff" style="margin-top:9px;padding:7px 9px;background:#161b17;border-left:3px solid var(--gold);color:#f0dca0;font-size:12px;"></div></div>
-    <div class="modal-foot"><button id="ev-ok" class="btn gold">了解並繼續</button></div>
+    <div class="modal-foot"><button id="ev-ok" class="btn gold">傳令全軍　繼續</button></div>
   </div>
 </div>
 
@@ -195,7 +199,7 @@
     </div>
     <div class="modal-foot" style="justify-content:center;">
       <button id="end-continue" class="btn">👁 返回地圖</button>
-      <button id="end-restart" class="btn gold">🔄 再開一局</button>
+      <button id="end-restart" class="btn gold">⚔ 再戰一局</button>
     </div>
   </div>
 </div>
@@ -224,6 +228,7 @@
 <script src="src/render/bridge.js"></script>
 <script src="src/headquarters.js"></script>
 <script src="src/story.js"></script>
+<script src="src/grand.js"></script>
 <script src="src/menu.js"></script>
 </body>
 </html>
